@@ -17,6 +17,7 @@ import { GOODS_TYPES, money, PAYMENT_METHODS } from "@/lib/labels";
 import EventHeader from "../event-header";
 import StepNav from "../step-nav";
 import ConfirmButton from "@/app/confirm-button";
+import NameCombo from "@/app/name-combo";
 
 const NEW_GROUP = "__new__";
 
@@ -270,21 +271,19 @@ function AddContribution({
 
       <label className="field">
         <span className="label">Who</span>
-        <input
-          className="text-input"
-          list="people"
+        <NameCombo
           required
-          maxLength={120}
-          placeholder="Name of person or family"
+          ariaLabel="Who"
+          placeholder="Click to pick someone, or type a new name"
           value={name}
-          onChange={(e) => onNameChange(e.target.value)}
+          onChange={onNameChange}
+          options={contributors.map((c) => c.name)}
         />
-        <datalist id="people">
-          {contributors.map((c) => (
-            <option key={c.id} value={c.name} />
-          ))}
-        </datalist>
-        {existing && <span className="hint">Known contributor. Their past gifts show on the History page.</span>}
+        {existing ? (
+          <span className="hint">Known contributor. Their past gifts show on the History page.</span>
+        ) : (
+          name.trim() && <span className="hint">New person. They&apos;ll be added when you save.</span>
+        )}
       </label>
 
       <label className="field">

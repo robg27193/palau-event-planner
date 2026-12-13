@@ -1,11 +1,12 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useState } from "react";
 import type { Contributor } from "@/lib/supabase";
+import NameCombo from "./name-combo";
 
-// Type a person's name. Names already used anywhere (budget or contributions)
-// are suggested; a new name is saved as a person once and then suggested
-// everywhere. Leaving it blank means "nobody".
+// Type or pick a person's name. Names already used anywhere (budget or
+// contributions) are listed; a new name is saved as a person once and then
+// listed everywhere. Leaving it blank means "nobody".
 export default function PersonField({
   people,
   valueId,
@@ -23,7 +24,6 @@ export default function PersonField({
   disabled?: boolean;
   ariaLabel?: string;
 }) {
-  const listId = useId();
   const nameOf = (id: string | null) => people.find((p) => p.id === id)?.name ?? "";
   const [text, setText] = useState(nameOf(valueId));
   const [shownId, setShownId] = useState(valueId);
@@ -35,8 +35,8 @@ export default function PersonField({
     setText(nameOf(valueId));
   }
 
-  async function commit() {
-    const name = text.trim();
+  async function commit(raw: string) {
+    const name = raw.trim();
     if (name === nameOf(valueId)) return; // nothing changed
     if (!name) {
       setShownId(null);
@@ -55,34 +55,21 @@ export default function PersonField({
     setBusy(false);
     if (created) {
       setShownId(created.id);
+      setText(created.name);
       onPick(created.id);
     }
   }
 
   return (
-    <>
-      <input
-        className="text-input"
-        list={listId}
-        maxLength={120}
-        placeholder={placeholder}
-        aria-label={ariaLabel}
-        disabled={disabled || busy}
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-        onBlur={commit}
-        onKeyDown={(e) => {
-          if (e.key === "Enter") {
-            e.preventDefault();
-            (e.target as HTMLInputElement).blur();
-          }
-        }}
-      />
-      <datalist id={listId}>
-        {people.map((p) => (
-          <option key={p.id} value={p.name} />
-        ))}
-      </datalist>
-    </>
+    <NameCombo
+      value={text}
+      onChange={setText}
+      options={people.map((p) => p.name)}
+      onPick={commit}
+      onCommit={commit}
+      placeholder={placeholder}
+      disabled={disabled || busy}
+      ariaLabel={ariaLabel}
+    />
   );
 }

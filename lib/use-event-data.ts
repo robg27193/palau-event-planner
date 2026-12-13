@@ -60,5 +60,35 @@ export function useEventData(eventId: string) {
     load();
   }, [user, load]);
 
+  // People and groups can be added elsewhere (another tab, the People page,
+  // another organizer's device). Reload just those lists whenever the page
+  // comes back into view, so pick-lists stay current without touching any
+  // budget numbers being edited.
+  useEffect(() => {
+    if (!user) return;
+    async function refreshPeople() {
+      if (document.visibilityState !== "visible") return;
+      const [people, groups] = await Promise.all([
+        supabase.from("contributors").select("*").order("name"),
+        supabase.from("groups").select("*").order("name"),
+      ]);
+      if (people.error || groups.error) return;
+      setData(
+        (d) =>
+          d && {
+            ...d,
+            contributors: people.data as Contributor[],
+            groups: groups.data as Group[],
+          },
+      );
+    }
+    window.addEventListener("focus", refreshPeople);
+    document.addEventListener("visibilitychange", refreshPeople);
+    return () => {
+      window.removeEventListener("focus", refreshPeople);
+      document.removeEventListener("visibilitychange", refreshPeople);
+    };
+  }, [user]);
+
   return { user, data, setData, error, reload: load };
 }
