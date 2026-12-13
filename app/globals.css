@@ -1314,3 +1314,32 @@ th {
     grid-row: 2;
   }
 }
+
+/* ---------- Event cards with Open / Delete ---------- */
+
+.event-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 0;
+  overflow: hidden;
+}
+
+.event-tile:hover {
+  border-color: var(--accent);
+}
+
+.event-tile .event-card {
+  padding: 20px 20px 0;
+  height: auto;
+  flex: 1;
+}
+
+.event-card-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px 12px;
+  border-top: 1px solid var(--line);
+}

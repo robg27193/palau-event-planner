@@ -6,6 +6,7 @@ import { supabase, type Contribution, type LineItem, type PlannedEvent } from "@
 import { useRequireUser } from "@/lib/use-require-user";
 import { summarize } from "@/lib/calc";
 import { eventTypeLabel, formatDate, moneyRound } from "@/lib/labels";
+import ConfirmButton from "@/app/confirm-button";
 
 type EventRow = PlannedEvent & {
   line_items: Pick<LineItem, "qty" | "unit_price" | "unit">[];
@@ -34,6 +35,20 @@ export default function EventsPage() {
     };
   }, [user]);
 
+  const [note, setNote] = useState("");
+
+  // Deleting an event also deletes its budget items and contributions
+  // (the database removes them along with it).
+  async function deleteEvent(e: EventRow) {
+    const { error } = await supabase.from("events").delete().eq("id", e.id);
+    if (error) {
+      setError(error.message);
+      return;
+    }
+    setEvents((list) => list && list.filter((x) => x.id !== e.id));
+    setNote(`Deleted "${e.title}".`);
+  }
+
   const planning = events?.filter((e) => e.status === "planning") ?? [];
   const closed = events?.filter((e) => e.status === "closed") ?? [];
 
@@ -55,6 +70,11 @@ export default function EventsPage() {
         </p>
       )}
       {!error && events === null && <p className="hint">Loading…</p>}
+      {note && (
+        <p className="banner" aria-live="polite">
+          {note}
+        </p>
+      )}
 
       {events && events.length === 0 && (
         <div className="card empty">
@@ -69,13 +89,21 @@ export default function EventsPage() {
         </div>
       )}
 
-      {planning.length > 0 && <EventList title="Planning" events={planning} />}
-      {closed.length > 0 && <EventList title="Closed" events={closed} />}
+      {planning.length > 0 && <EventList title="Planning" events={planning} onDelete={deleteEvent} />}
+      {closed.length > 0 && <EventList title="Closed" events={closed} onDelete={deleteEvent} />}
     </main>
   );
 }
 
-function EventList({ title, events }: { title: string; events: EventRow[] }) {
+function EventList({
+  title,
+  events,
+  onDelete,
+}: {
+  title: string;
+  events: EventRow[];
+  onDelete: (e: EventRow) => Promise<void>;
+}) {
   return (
     <section className="section">
       <h2 className="section-title">{title}</h2>
@@ -84,8 +112,8 @@ function EventList({ title, events }: { title: string; events: EventRow[] }) {
           const s = summarize(e, e.line_items, e.contributions);
           const pct = s.total > 0 ? Math.min(100, (s.received / s.total) * 100) : 0;
           return (
-            <li key={e.id}>
-              <Link href={`/events/${e.id}`} className="card event-card">
+            <li key={e.id} className="card event-tile">
+              <Link href={`/events/${e.id}`} className="event-card">
                 <div className="event-card-top">
                   <span className="tag">{eventTypeLabel(e.type)}</span>
                   <span className="hint">{formatDate(e.event_date)}</span>
@@ -110,6 +138,17 @@ function EventList({ title, events }: { title: string; events: EventRow[] }) {
                   )}
                 </p>
               </Link>
+              <div className="event-card-actions">
+                <Link href={`/events/${e.id}`} className="nav-button">
+                  Open →
+                </Link>
+                <ConfirmButton
+                  label="Delete"
+                  confirmLabel="Yes, delete event"
+                  ariaLabel={`Delete ${e.title}`}
+                  onConfirm={() => onDelete(e)}
+                />
+              </div>
             </li>
           );
         })}
