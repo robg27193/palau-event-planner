@@ -24,12 +24,16 @@ Built with Next.js; accounts and data are stored in Supabase; hosted on Vercel.
 
 ## Deploy to Vercel
 
-1. In Vercel, **Add New → Project**, pick the `claude_MIS325` repository, and set
-   **Root Directory** to `event-planner`.
+1. In Vercel, **Add New → Project** and import the `claude_MIS325` repository.
 2. Under **Environment Variables**, add `NEXT_PUBLIC_SUPABASE_URL` and
    `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` with the same values as `.env.local`.
-3. After it deploys, in Supabase go to **Authentication → URL Configuration** and set the
-   **Site URL** to your Vercel address.
+3. The import screen only lists folders from the repo's default branch, so the first
+   deploy may fail. Then fix the project settings:
+   - **Settings → Build and Deployment → Root Directory:** type `event-planner`.
+   - **Settings → Environments → Production → Branch:** `event-planner`.
+4. Push any commit to the `event-planner` branch; Vercel builds it as the production site.
+5. In Supabase go to **Authentication → URL Configuration** and set the **Site URL** to
+   your Vercel address.
 
 ## Pages
 
