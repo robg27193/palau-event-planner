@@ -1,5 +1,6 @@
 "use client";
 
+import NumberField from "@/app/number-field";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase, type EventType } from "@/lib/supabase";
@@ -136,26 +137,24 @@ export default function NewEventPage() {
         <div className="row-2">
           <label className="field">
             <span className="label">Expected guests</span>
-            <input
+            <NumberField
               className="text-input"
-              type="number"
               min={0}
               max={100000}
               required
               value={guests}
-              onChange={(e) => setGuests(Math.max(0, Number(e.target.value)))}
+              onValueChange={(n) => setGuests(Math.max(0, n))}
             />
           </label>
           <label className="field">
             <span className="label">Number of days</span>
-            <input
+            <NumberField
               className="text-input"
-              type="number"
               min={1}
               max={30}
               required
               value={days}
-              onChange={(e) => setDays(Math.max(1, Number(e.target.value)))}
+              onValueChange={(n) => setDays(Math.max(1, n))}
             />
           </label>
         </div>

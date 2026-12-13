@@ -9,6 +9,7 @@ import ThemeToggle from "./theme-toggle";
 const LINKS = [
   { href: "/", label: "Events" },
   { href: "/vendors", label: "Vendors" },
+  { href: "/people", label: "People" },
   { href: "/history", label: "History" },
 ];
 

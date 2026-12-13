@@ -7,6 +7,7 @@ import { useEventData } from "@/lib/use-event-data";
 import { costByCategory, describeGoods, itemCost, reimbursementsDue, rollupByGroup, summarize } from "@/lib/calc";
 import { money, PAYMENT_METHODS } from "@/lib/labels";
 import EventHeader from "../event-header";
+import StepNav from "../step-nav";
 import ConfirmButton from "@/app/confirm-button";
 
 export default function SummaryPage() {
@@ -204,6 +205,7 @@ export default function SummaryPage() {
           </table>
         </div>
       </section>
+      <StepNav eventId={event.id} current="summary" />
     </main>
   );
 }

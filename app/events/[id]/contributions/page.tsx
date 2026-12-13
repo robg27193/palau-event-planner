@@ -15,6 +15,7 @@ import { useEventData } from "@/lib/use-event-data";
 import { describeGoods, rollupByGroup, summarize } from "@/lib/calc";
 import { GOODS_TYPES, money, PAYMENT_METHODS } from "@/lib/labels";
 import EventHeader from "../event-header";
+import StepNav from "../step-nav";
 import ConfirmButton from "@/app/confirm-button";
 
 const NEW_GROUP = "__new__";
@@ -145,6 +146,7 @@ export default function ContributionsPage() {
           })}
         </section>
       </div>
+      <StepNav eventId={event.id} current="contributions" />
     </main>
   );
 }

@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import type { PlannedEvent } from "@/lib/supabase";
 import type { BudgetSummary } from "@/lib/calc";
 import { eventTypeLabel, formatDate, moneyRound } from "@/lib/labels";
+import { STEPS } from "./step-nav";
 
 // Title, tabs and the money summary shown at the top of every event page.
 export default function EventHeader({
@@ -16,11 +17,7 @@ export default function EventHeader({
 }) {
   const pathname = usePathname();
   const base = `/events/${event.id}`;
-  const tabs = [
-    { href: base, label: "Budget" },
-    { href: `${base}/contributions`, label: "Contributions" },
-    { href: `${base}/summary`, label: "Summary" },
-  ];
+  const tabs = STEPS.map((s, i) => ({ href: `${base}${s.path}`, label: `${i + 1}. ${s.label}` }));
   const covered = summary.shortfall <= 0;
 
   return (

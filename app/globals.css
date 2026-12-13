@@ -1233,3 +1233,84 @@ th {
   border-radius: 8px;
   padding: 6px 10px;
 }
+
+/* ---------- Back / Next between event steps ---------- */
+
+.step-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.step-next {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  margin-left: auto;
+  padding: 12px 18px;
+  font-size: 1rem;
+}
+
+.step-next small {
+  font-weight: 500;
+  font-size: 0.8rem;
+  opacity: 0.85;
+}
+
+@media (max-width: 520px) {
+  .step-nav > * {
+    flex: 1 1 100%;
+  }
+
+  .step-next {
+    align-items: center;
+    order: -1;
+  }
+}
+
+/* ---------- People ---------- */
+
+.people-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.person-row {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1.5fr) auto auto;
+  gap: 10px;
+  align-items: center;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.group-name {
+  font-weight: 600;
+  grid-column: 1 / 3;
+}
+
+.person-count {
+  white-space: nowrap;
+}
+
+.spaced-top {
+  margin-top: 16px;
+}
+
+@media (max-width: 520px) {
+  .person-row {
+    grid-template-columns: 1fr auto;
+  }
+
+  .person-row select {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}

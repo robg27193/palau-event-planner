@@ -1,5 +1,6 @@
 "use client";
 
+import NumberField from "@/app/number-field";
 import { useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -8,7 +9,9 @@ import { useEventData } from "@/lib/use-event-data";
 import { costByCategory, itemCost, summarize, unitMultiplier } from "@/lib/calc";
 import { CATEGORIES, money, moneyRound, UNITS } from "@/lib/labels";
 import EventHeader from "./event-header";
+import StepNav from "./step-nav";
 import ConfirmButton from "@/app/confirm-button";
+import PersonField from "@/app/person-field";
 
 export default function BudgetPage() {
   const { id } = useParams<{ id: string }>();
@@ -137,39 +140,36 @@ export default function BudgetPage() {
           <div className="row-3">
             <label className="field">
               <span className="label">Guests</span>
-              <input
+              <NumberField
                 className="text-input"
-                type="number"
                 min={0}
                 disabled={locked}
                 value={event.guest_count}
-                onChange={(e) => patchEvent({ guest_count: Number(e.target.value) })}
+                onValueChange={(n) => patchEvent({ guest_count: n })}
                 onBlur={saveEvent}
               />
             </label>
             <label className="field">
               <span className="label">Days</span>
-              <input
+              <NumberField
                 className="text-input"
-                type="number"
                 min={1}
                 max={30}
                 disabled={locked}
                 value={event.days}
-                onChange={(e) => patchEvent({ days: Number(e.target.value) })}
+                onValueChange={(n) => patchEvent({ days: n })}
                 onBlur={saveEvent}
               />
             </label>
             <label className="field">
               <span className="label">Buffer %</span>
-              <input
+              <NumberField
                 className="text-input"
-                type="number"
                 min={0}
                 max={100}
                 disabled={locked}
                 value={event.contingency_pct}
-                onChange={(e) => patchEvent({ contingency_pct: Number(e.target.value) })}
+                onValueChange={(n) => patchEvent({ contingency_pct: n })}
                 onBlur={saveEvent}
               />
             </label>
@@ -256,6 +256,7 @@ export default function BudgetPage() {
           {!locked && <AddItemForm onAdd={addItem} />}
         </section>
       </div>
+      <StepNav eventId={event.id} current="budget" />
     </main>
   );
 }
@@ -281,22 +282,11 @@ function ItemRow({
 }) {
   const mult = unitMultiplier(item.unit, event);
   const save = () => onSave(item);
-  const [addingPerson, setAddingPerson] = useState(false);
-  const [newPerson, setNewPerson] = useState("");
   const payer = contributors.find((c) => c.id === item.paid_by_contributor_id);
 
   function setPayer(paid_by_contributor_id: string | null) {
     onPatch({ paid_by_contributor_id });
     onSave({ ...item, paid_by_contributor_id });
-  }
-
-  async function addAndSetPayer() {
-    if (!newPerson.trim()) return;
-    const person = await onAddPerson(newPerson);
-    if (!person) return;
-    setPayer(person.id);
-    setAddingPerson(false);
-    setNewPerson("");
   }
 
   return (
@@ -312,27 +302,25 @@ function ItemRow({
       <div className="item-numbers">
         <label className="mini">
           <span>Qty</span>
-          <input
+          <NumberField
             className="text-input"
-            type="number"
             min={0}
             step="any"
             disabled={locked}
             value={item.qty}
-            onChange={(e) => onPatch({ qty: Number(e.target.value) })}
+            onValueChange={(n) => onPatch({ qty: n })}
             onBlur={save}
           />
         </label>
         <label className="mini">
           <span>Price ($)</span>
-          <input
+          <NumberField
             className="text-input"
-            type="number"
             min={0}
             step="0.01"
             disabled={locked}
             value={item.unit_price}
-            onChange={(e) => onPatch({ unit_price: Number(e.target.value) })}
+            onValueChange={(n) => onPatch({ unit_price: n })}
             onBlur={save}
           />
         </label>
@@ -394,28 +382,16 @@ function ItemRow({
 
       <div className="item-extra">
         <label className={payer ? "mini grow payer set" : "mini grow payer"}>
-          <span>Did someone pay for this out of their own pocket?</span>
-          <select
-            className="text-input"
+          <span>Paid out of pocket by (leave blank if paid from event funds)</span>
+          <PersonField
+            people={contributors}
+            valueId={item.paid_by_contributor_id}
+            onPick={setPayer}
+            onCreate={onAddPerson}
             disabled={locked}
-            value={addingPerson ? "__new__" : item.paid_by_contributor_id ?? ""}
-            onChange={(e) => {
-              if (e.target.value === "__new__") {
-                setAddingPerson(true);
-                return;
-              }
-              setAddingPerson(false);
-              setPayer(e.target.value || null);
-            }}
-          >
-            <option value="">No, paid from event funds</option>
-            {contributors.map((c) => (
-              <option key={c.id} value={c.id}>
-                Yes, {c.name} paid (pay them back)
-              </option>
-            ))}
-            <option value="__new__">Yes, someone else…</option>
-          </select>
+            placeholder="Type a name, or leave blank"
+            ariaLabel={`Who paid for ${item.name} out of pocket`}
+          />
         </label>
         {!locked && (
           <ConfirmButton
@@ -427,43 +403,10 @@ function ItemRow({
         )}
       </div>
 
-      {addingPerson && (
-        <div className="item-extra">
-          <input
-            className="text-input"
-            autoFocus
-            maxLength={120}
-            placeholder="Their name"
-            aria-label="Name of the person who paid"
-            value={newPerson}
-            onChange={(e) => setNewPerson(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                e.preventDefault();
-                addAndSetPayer();
-              }
-            }}
-          />
-          <button type="button" className="nav-button" onClick={addAndSetPayer} disabled={!newPerson.trim()}>
-            Save
-          </button>
-          <button
-            type="button"
-            className="icon-button"
-            onClick={() => {
-              setAddingPerson(false);
-              setNewPerson("");
-            }}
-          >
-            Cancel
-          </button>
-        </div>
-      )}
-
       {payer && (
         <p className="payback-note">
           Pay back <strong>{payer.name}</strong> {money.format(itemCost(item, event))}. Listed on the
-          Summary tab.
+          Summary tab, and {payer.name} is now a choice on the Contributions tab.
         </p>
       )}
     </div>
@@ -530,11 +473,11 @@ function AddItemForm({
         </label>
         <label className="field">
           <span className="label">Qty</span>
-          <input className="text-input" type="number" min={0} step="any" value={qty} onChange={(e) => setQty(Number(e.target.value))} />
+          <NumberField className="text-input" min={0} step="any" value={qty} onValueChange={(n) => setQty(n)} />
         </label>
         <label className="field">
           <span className="label">Price ($)</span>
-          <input className="text-input" type="number" min={0} step="0.01" value={price} onChange={(e) => setPrice(Number(e.target.value))} />
+          <NumberField className="text-input" min={0} step="0.01" value={price} onValueChange={(n) => setPrice(n)} />
         </label>
         <label className="field">
           <span className="label">Unit</span>

@@ -1,5 +1,6 @@
 "use client";
 
+import NumberField from "@/app/number-field";
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -192,7 +193,7 @@ function AddVendorForm({ onAdded }: { onAdded: (v: Vendor) => void }) {
         </label>
         <label className="field">
           <span className="label">Price ($)</span>
-          <input className="text-input" type="number" min={0} step="0.01" value={price} onChange={(e) => setPrice(Number(e.target.value))} />
+          <NumberField className="text-input" min={0} step="0.01" value={price} onValueChange={(n) => setPrice(n)} />
         </label>
         <label className="field">
           <span className="label">Unit</span>
