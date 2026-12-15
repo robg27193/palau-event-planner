@@ -107,7 +107,7 @@ export default function SummaryPage() {
         <section className="card">
           <h2>Pay back</h2>
           {reimbursements.length === 0 ? (
-            <p className="hint">Nobody paid upfront. Mark items &quot;Paid upfront by…&quot; on the Budget tab.</p>
+            <p className="hint">Nobody to pay back. On the Budget tab, fill in &quot;Paid out of pocket by&quot; for costs a relative paid themselves.</p>
           ) : (
             <dl className="breakdown">
               {reimbursements.map((r) => (
@@ -187,7 +187,7 @@ export default function SummaryPage() {
                     <td>{person?.group_id ? groupName.get(person.group_id) : ""}</td>
                     <td className="num">{c.kind === "cash" ? money.format(Number(c.amount)) : describeGoods(c)}</td>
                     <td>
-                      {c.kind === "cash" ? PAYMENT_METHODS.find((m) => m.value === c.method)?.label ?? "" : "Goods"}
+                      {c.kind === "cash" ? PAYMENT_METHODS.find((m) => m.value === c.method)?.label ?? c.note ?? "" : "Goods"}
                       {c.reference ? ` (${c.reference})` : ""}
                     </td>
                     <td>{c.status === "received" ? "Received" : "Pledged"}</td>

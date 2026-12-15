@@ -1385,3 +1385,14 @@ th {
   border-top: 1px solid var(--line);
   margin-top: 2px;
 }
+
+/* ---------- Paid out of pocket (Contributions tab) ---------- */
+
+.out-of-pocket {
+  border-color: var(--warn-soft);
+  background: linear-gradient(var(--warn-soft), var(--card) 60px);
+}
+
+.out-of-pocket .ledger-actions {
+  flex-wrap: wrap;
+}

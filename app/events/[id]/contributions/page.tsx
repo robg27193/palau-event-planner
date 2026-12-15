@@ -12,7 +12,7 @@ import {
   type PaymentMethod,
 } from "@/lib/supabase";
 import { useEventData } from "@/lib/use-event-data";
-import { describeGoods, rollupByGroup, summarize } from "@/lib/calc";
+import { describeGoods, itemCost, rollupByGroup, summarize } from "@/lib/calc";
 import { GOODS_TYPES, money, PAYMENT_METHODS } from "@/lib/labels";
 import EventHeader from "../event-header";
 import StepNav from "../step-nav";
@@ -48,6 +48,52 @@ export default function ContributionsPage() {
     setData((d) => d && { ...d, contributions: d.contributions.filter((x) => x.id !== c.id) });
   }
 
+  // Budget costs a relative paid for themselves (marked on the Budget tab).
+  const outOfPocket = items
+    .filter((i) => i.paid_by_contributor_id)
+    .map((i) => ({
+      item: i,
+      person: contributorById.get(i.paid_by_contributor_id!),
+      cost: Math.round(itemCost(i, event) * 100) / 100,
+    }));
+
+  // Turns "we owe them" into "it was their gift": records a received cash
+  // contribution for the amount and removes the pay-back on the budget item.
+  async function countAsContribution(itemId: string, personId: string, itemName: string, cost: number) {
+    const { data: row, error } = await supabase
+      .from("contributions")
+      .insert({
+        event_id: event.id,
+        contributor_id: personId,
+        kind: "cash",
+        amount: cost,
+        status: "received",
+        method: null,
+        note: `Paid directly for ${itemName}`.slice(0, 200),
+      })
+      .select()
+      .single();
+    if (error) return setActionError(error.message);
+    const { error: itemError } = await supabase
+      .from("line_items")
+      .update({ paid_by_contributor_id: null })
+      .eq("id", itemId);
+    if (itemError) {
+      // Undo the gift so the money isn't counted twice.
+      await supabase.from("contributions").delete().eq("id", (row as Contribution).id);
+      return setActionError(itemError.message);
+    }
+    setActionError("");
+    setData(
+      (d) =>
+        d && {
+          ...d,
+          contributions: [...d.contributions, row as Contribution],
+          items: d.items.map((i) => (i.id === itemId ? { ...i, paid_by_contributor_id: null } : i)),
+        },
+    );
+  }
+
   function onAdded(c: Contribution, person: Contributor, group: Group | null) {
     setData(
       (d) =>
@@ -80,6 +126,44 @@ export default function ContributionsPage() {
         )}
 
         <section className="items">
+          {outOfPocket.length > 0 && (
+            <div className="card item-group out-of-pocket">
+              <div className="group-head">
+                <h3>Paid out of pocket (from the Budget tab)</h3>
+                <span className="hint">
+                  {money.format(outOfPocket.reduce((s, o) => s + o.cost, 0))} to pay back
+                </span>
+              </div>
+              <p className="hint">
+                These relatives paid for a cost themselves. By default they get paid back from the
+                money collected. If it was their gift instead, count it as their contribution.
+              </p>
+              <ul className="ledger">
+                {outOfPocket.map(({ item, person, cost }) => (
+                  <li key={item.id} className="ledger-row">
+                    <div className="ledger-who">
+                      <strong>{person?.name ?? "Unknown"}</strong>
+                      <span className="hint">Paid for {item.name}</span>
+                    </div>
+                    <div className="ledger-what">{money.format(cost)}</div>
+                    <div className="ledger-actions">
+                      <span className="status pledged">To pay back</span>
+                      {!locked && person && (
+                        <button
+                          type="button"
+                          className="nav-button"
+                          onClick={() => countAsContribution(item.id, person.id, item.name, cost)}
+                        >
+                          Count as their contribution
+                        </button>
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
           <h2>Ledger</h2>
           {rollups.length === 0 && (
             <div className="card empty">
